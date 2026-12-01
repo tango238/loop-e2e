@@ -1,0 +1,20 @@
+
+ RUN  e2e v0.23.1 /home/user/loop-e2e/poc/e2e-hybrid
+      run 01a231f1-5de7-7e58-9a17-be50546dffad · targets: web
+
+   ✓ grow-login-page: /login ページの表示内容と自己参照リンクの確認 > agent.assert "ログインフォームおよび入力欄が存在しない（要素数が0）" 8.51s · 1 model call
+   ✓ grow-login-page: /login ページの表示内容と自己参照リンクの確認 > agent.act "/login へのリンク（a[href='/login']）をクリックして、同じ /login ページ…" 10.30s · 1 model call
+   ✓ grow-login-page: /login ページの表示内容と自己参照リンクの確認 > agent.assert "/login ページに見出し「Sample App」と「Log in」リンクが表示される" 6.36s · 1 model call
+   ✓ grow-login-page: /login ページの表示内容と自己参照リンクの確認 > agent.assert "ログインフォームや入力欄が表示されない" 5.76s · 1 model call
+   ✓ grow-login-page: /login ページの表示内容と自己参照リンクの確認 > agent.assert "「Log in」リンクのクリック後も /login に留まる" 7.90s · 1 model call
+   ✓ |web| tests/grow-login-page.e2e.ts > grow-login-page: /login ページの表示内容と自己参照リンクの確認 39.31s ai 162.4k tokens · 96% cached · $0.0509
+ ✓ |web| tests/grow-login-page.e2e.ts (1 test) 39.31s ai 162.4k tokens · 96% cached · $0.0509
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+         AI  162.4k tokens · 96% cached · $0.0509 · 5 model calls · @agentclientprotocol/claude-agent-acp/sonnet
+      Cache  1 missed · 1 not saved
+   Start at  14:10:31
+   Duration  39.60s
+
+wall ms=40304

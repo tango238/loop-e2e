@@ -1,0 +1,22 @@
+# PoC-only loop-e2e project pointing at examples/sample-stack (served locally on :3000).
+repositories:
+  - name: loop-e2e
+    label: loop-e2e sample stack
+    url: https://github.com/tango238/loop-e2e
+    role: frontend
+    audience: user
+targets:
+  - name: sample
+    baseUrl: http://localhost:3000
+    auth:
+      strategy: form
+      loginPath: /login.html
+      usernameEnv: APP_USER
+      passwordEnv: APP_PASS
+databases: []
+schedule: { intervalMinutes: 60 }
+scenarioDir: scenarios
+language: ja
+github: { labels: { ready: Ready, autoDetect: Auto-Detect } }
+models: { planning: opus, report: sonnet, verification: opus }
+grow: { maxPages: 10, maxDepth: 2, excludePaths: [] }

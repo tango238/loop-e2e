@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-12-01T14:13:28.797Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap link \"Log in\"",
+        "target": {
+          "role": "link",
+          "name": "Log in"
+        }
+      }
+    ],
+    "executor": {
+      "name": "claude-code",
+      "version": "1"
+    },
+    "recordedFor": {
+      "testId": "tests/grow-top-page.e2e.ts::grow-top-page%3A%20%E3%83%88%E3%83%83%E3%83%97%E3%83%9A%E3%83%BC%E3%82%B8%E3%81%AE%E8%A1%A8%E7%A4%BA%E3%81%A8%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E3%83%AA%E3%83%B3%E3%82%AF%E9%81%B7%E7%A7%BB%E3%81%AE%E7%A2%BA%E8%AA%8D",
+      "targetId": "web",
+      "instructionDigest": "b138930fc08f37242c1c7d1e4e61eb4096e07662900781f0156c94692729252f",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "summary": "「Log in」リンクをクリックし、パスが /login に遷移した。",
+    "startPath": "/",
+    "endPath": "/login",
+    "endWaitMs": 18233,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "8ffc42d08cd912499e8588541b464b5d7860096fffab3be8094d6dd53052be2a",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "e18a7246aa64bc6cabcfc1fff593fa36af4d2bccf2dc172e6d2c8d9ad9cb96af",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

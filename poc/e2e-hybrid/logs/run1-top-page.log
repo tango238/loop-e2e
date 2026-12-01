@@ -1,0 +1,18 @@
+
+ RUN  e2e v0.23.1 /home/user/loop-e2e/poc/e2e-hybrid
+      run 01a231f0-2032-7319-8323-6e0828a7b251 · targets: web
+
+   ✓ grow-top-page: トップページの表示とログインリンク遷移の確認 > agent.act "/login へのリンク（a[href='/login']）をクリックして、/login ページへ遷…" 14.82s · 1 model call
+   ✓ grow-top-page: トップページの表示とログインリンク遷移の確認 > agent.assert "トップページにアプリ名の見出しと「Log in」リンクが表示される" 9.14s · 1 model call
+   ✓ grow-top-page: トップページの表示とログインリンク遷移の確認 > agent.assert "「Log in」リンクのクリックで /login へ遷移する" 9.41s · 1 model call
+   ✓ |web| tests/grow-top-page.e2e.ts > grow-top-page: トップページの表示とログインリンク遷移の確認 33.88s ai 97.7k tokens · 84% cached · $0.0764
+ ✓ |web| tests/grow-top-page.e2e.ts (1 test) 33.88s ai 97.7k tokens · 84% cached · $0.0764
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+         AI  97.7k tokens · 84% cached · $0.0764 · 3 model calls · @agentclientprotocol/claude-agent-acp/sonnet
+      Cache  1 missed
+   Start at  14:09:10
+   Duration  34.17s
+
+wall ms=34922

@@ -1,0 +1,490 @@
+{
+  "schemaVersion": "report-1",
+  "run": {
+    "id": "01a231f3-2bf1-7dea-8385-919993126e2e",
+    "specVersion": "0.1",
+    "runner": {
+      "name": "e2e",
+      "version": "0.23.1"
+    },
+    "status": "passed",
+    "exitCode": 0,
+    "startedAt": "2026-12-01T14:12:30.175Z",
+    "finishedAt": "2026-12-01T14:12:47.323Z",
+    "project": {
+      "id": "loop-e2e-hybrid-poc",
+      "configDigest": "f775a871aca5a1f36efa78110779253527f4bb40935d91bd4fb964353fa2b9cd"
+    },
+    "environment": {
+      "ci": false,
+      "trustNoticeShown": false,
+      "os": "linux 6.18.44-fc-v1045",
+      "arch": "x64",
+      "runtime": "node v22.23.5"
+    },
+    "vcs": {
+      "commit": "7c76a89a6dbfc637402fe5930af698c067f037ad",
+      "branch": "ccr-313062bd-x97syk",
+      "dirty": true
+    },
+    "targets": [
+      {
+        "id": "web",
+        "index": 0,
+        "platform": "web",
+        "baseOrigin": "http://localhost:3000",
+        "environment": "test",
+        "engine": {
+          "name": "web",
+          "version": "0.16.0",
+          "spiVersion": 1
+        },
+        "capabilities": [
+          "actions",
+          "artifacts",
+          "browser",
+          "keyboard",
+          "location",
+          "observation",
+          "pointer",
+          "state"
+        ],
+        "artifactCapabilities": [
+          "screenshot",
+          "video"
+        ],
+        "stateCapability": true
+      }
+    ],
+    "serialGroups": [],
+    "results": [
+      {
+        "id": "b89c5e9949ab12962ebfb9103f32066f4f5aa6d7732318288b7743ce6688935b",
+        "testId": "tests/grow-login-page.e2e.ts::grow-login-page%3A%20%2Flogin%20%E3%83%9A%E3%83%BC%E3%82%B8%E3%81%AE%E8%A1%A8%E7%A4%BA%E5%86%85%E5%AE%B9%E3%81%A8%E8%87%AA%E5%B7%B1%E5%8F%82%E7%85%A7%E3%83%AA%E3%83%B3%E3%82%AF%E3%81%AE%E7%A2%BA%E8%AA%8D",
+        "kind": "test",
+        "declarationIndex": 0,
+        "titlePath": [
+          "grow-login-page: /login ページの表示内容と自己参照リンクの確認"
+        ],
+        "file": "tests/grow-login-page.e2e.ts",
+        "source": {
+          "file": "tests/grow-login-page.e2e.ts",
+          "line": 9,
+          "column": 1
+        },
+        "targetId": "web",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": false,
+        "status": "skipped",
+        "skip": {
+          "cause": "filtered",
+          "reason": "file not selected by a positional argument"
+        },
+        "attempts": []
+      },
+      {
+        "id": "a248336909413bbc84f7d44c313e3ffa6f65cf63ed77e85077911316776c0654",
+        "testId": "tests/grow-top-page.e2e.ts::grow-top-page%3A%20%E3%83%88%E3%83%83%E3%83%97%E3%83%9A%E3%83%BC%E3%82%B8%E3%81%AE%E8%A1%A8%E7%A4%BA%E3%81%A8%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E3%83%AA%E3%83%B3%E3%82%AF%E9%81%B7%E7%A7%BB%E3%81%AE%E7%A2%BA%E8%AA%8D",
+        "kind": "test",
+        "declarationIndex": 0,
+        "titlePath": [
+          "grow-top-page: トップページの表示とログインリンク遷移の確認"
+        ],
+        "file": "tests/grow-top-page.e2e.ts",
+        "source": {
+          "file": "tests/grow-top-page.e2e.ts",
+          "line": 9,
+          "column": 1
+        },
+        "targetId": "web",
+        "platform": "web",
+        "agent": "default",
+        "repeat": 0,
+        "tags": [],
+        "selected": true,
+        "status": "passed",
+        "attempts": [
+          {
+            "id": "01a231f3-2e43-73da-98a5-6b14778751cc",
+            "index": 0,
+            "status": "passed",
+            "startedAt": "2026-12-01T14:12:30.403Z",
+            "durationMs": 16887,
+            "artifacts": [
+              {
+                "id": "01a231f3-2e43-73da-98a5-6b14778751cc:artifact:0",
+                "kind": "screenshot",
+                "mediaType": "image/png",
+                "redaction": "complete",
+                "producer": {
+                  "kind": "step",
+                  "stepId": "01a231f3-2e43-73da-98a5-6b14778751cc:5"
+                },
+                "path": "grow-top-page-grow-top-page-a248336909413bbc/attempt-1/screenshots/001-assert.png",
+                "size": 9136,
+                "sha256": "45b6a2040c5b0e681aefa43c1c6b1de7a1ec31c238c134951f1cdfed74fcbcf6"
+              },
+              {
+                "id": "01a231f3-2e43-73da-98a5-6b14778751cc:artifact:1",
+                "kind": "screenshot",
+                "mediaType": "image/png",
+                "redaction": "complete",
+                "producer": {
+                  "kind": "step",
+                  "stepId": "01a231f3-2e43-73da-98a5-6b14778751cc:6"
+                },
+                "path": "grow-top-page-grow-top-page-a248336909413bbc/attempt-1/screenshots/002-assert.png",
+                "size": 9136,
+                "sha256": "45b6a2040c5b0e681aefa43c1c6b1de7a1ec31c238c134951f1cdfed74fcbcf6"
+              }
+            ],
+            "secondaryErrors": [],
+            "cleanup": "complete",
+            "environment": {
+              "browser": "chromium 158.0.8127.36",
+              "user agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36"
+            },
+            "steps": [
+              {
+                "id": "01a231f3-2e43-73da-98a5-6b14778751cc:0",
+                "index": 0,
+                "kind": "app",
+                "api": "app.open",
+                "label": "/",
+                "status": "passed",
+                "startedAt": "2026-12-01T14:12:30.719Z",
+                "durationMs": 61,
+                "events": [],
+                "artifacts": [],
+                "screen": {
+                  "location": "http://localhost:3000/",
+                  "nodes": 3,
+                  "changes": []
+                },
+                "source": {
+                  "file": "tests/grow-top-page.e2e.ts",
+                  "line": 11,
+                  "column": 13
+                }
+              },
+              {
+                "id": "01a231f3-2e43-73da-98a5-6b14778751cc:1",
+                "index": 1,
+                "kind": "assertion",
+                "api": "expect.toContainText",
+                "label": "locator(\"h1\").first()",
+                "status": "passed",
+                "startedAt": "2026-12-01T14:12:30.781Z",
+                "durationMs": 36,
+                "events": [
+                  {
+                    "kind": "poll",
+                    "name": "expect",
+                    "startedAt": "2026-12-01T14:12:30.782Z",
+                    "durationMs": 36,
+                    "status": "passed",
+                    "count": 1
+                  }
+                ],
+                "artifacts": [],
+                "source": {
+                  "file": "tests/grow-top-page.e2e.ts",
+                  "line": 13,
+                  "column": 47
+                }
+              },
+              {
+                "id": "01a231f3-2e43-73da-98a5-6b14778751cc:2",
+                "index": 2,
+                "kind": "assertion",
+                "api": "expect.toContainText",
+                "label": "locator(\"a[href='/login']\").first()",
+                "status": "passed",
+                "startedAt": "2026-12-01T14:12:30.819Z",
+                "durationMs": 4,
+                "events": [
+                  {
+                    "kind": "poll",
+                    "name": "expect",
+                    "startedAt": "2026-12-01T14:12:30.819Z",
+                    "durationMs": 3,
+                    "status": "passed",
+                    "count": 1
+                  }
+                ],
+                "artifacts": [],
+                "source": {
+                  "file": "tests/grow-top-page.e2e.ts",
+                  "line": 15,
+                  "column": 61
+                }
+              },
+              {
+                "id": "01a231f3-2e43-73da-98a5-6b14778751cc:3",
+                "index": 3,
+                "kind": "agent",
+                "api": "agent.act",
+                "label": "/login へのリンク（a[href='/login']）をクリックして、/login ページへ遷移する",
+                "status": "passed",
+                "startedAt": "2026-12-01T14:12:30.823Z",
+                "durationMs": 206,
+                "events": [
+                  {
+                    "kind": "observation",
+                    "startedAt": "2026-12-01T14:12:30.826Z",
+                    "durationMs": 98,
+                    "status": "passed",
+                    "bytes": 90,
+                    "count": 3
+                  },
+                  {
+                    "kind": "navigation",
+                    "startedAt": "2026-12-01T14:12:31.000Z",
+                    "durationMs": 0,
+                    "status": "passed",
+                    "detail": "navigated to http://localhost:3000/login"
+                  },
+                  {
+                    "kind": "engine",
+                    "startedAt": "2026-12-01T14:12:30.925Z",
+                    "durationMs": 92,
+                    "status": "passed",
+                    "name": "tap",
+                    "detail": "tap link \"Log in now\""
+                  },
+                  {
+                    "kind": "observation",
+                    "startedAt": "2026-12-01T14:12:31.018Z",
+                    "durationMs": 9,
+                    "status": "passed",
+                    "bytes": 96,
+                    "count": 3
+                  }
+                ],
+                "agent": "default",
+                "artifacts": [],
+                "metrics": {
+                  "modelCalls": 0,
+                  "actionSteps": 1,
+                  "observationBytes": 96,
+                  "contextBytes": 0,
+                  "ledgerBytes": 0
+                },
+                "cache": {
+                  "mode": "self-finalized",
+                  "replayedActions": 1,
+                  "totalActions": 1,
+                  "entry": "c9fea0cec9ffb9cb32fddd4c4fef31f62086ef21da160cb6e44b71c09dd36b0b",
+                  "write": "kept"
+                },
+                "observationRevision": "b3",
+                "explanation": "replayed 1 recorded action(s) zero-turn from the trace cache; recorded verdict: \"Log in now\"リンク(a[href='/login'])をクリックし、パスが /login に遷移したことを確認。",
+                "screen": {
+                  "location": "http://localhost:3000/login",
+                  "nodes": 3,
+                  "since": 0,
+                  "changes": []
+                },
+                "source": {
+                  "file": "tests/grow-top-page.e2e.ts",
+                  "line": 17,
+                  "column": 15
+                }
+              },
+              {
+                "id": "01a231f3-2e43-73da-98a5-6b14778751cc:4",
+                "index": 4,
+                "kind": "assertion",
+                "api": "expect.toHaveURL",
+                "label": "/^[a-z]+:\\/\\/[^/]+\\/login(?:[?#].*)?$/",
+                "status": "passed",
+                "startedAt": "2026-12-01T14:12:31.029Z",
+                "durationMs": 0,
+                "events": [],
+                "artifacts": [],
+                "source": {
+                  "file": "tests/grow-top-page.e2e.ts",
+                  "line": 19,
+                  "column": 25
+                }
+              },
+              {
+                "id": "01a231f3-2e43-73da-98a5-6b14778751cc:5",
+                "index": 5,
+                "kind": "agent",
+                "api": "agent.assert",
+                "label": "トップページにアプリ名の見出しと「Log in」リンクが表示される",
+                "status": "passed",
+                "startedAt": "2026-12-01T14:12:31.030Z",
+                "durationMs": 8012,
+                "events": [
+                  {
+                    "kind": "observation",
+                    "startedAt": "2026-12-01T14:12:31.849Z",
+                    "durationMs": 96,
+                    "status": "passed",
+                    "bytes": 96,
+                    "count": 3
+                  },
+                  {
+                    "kind": "model",
+                    "startedAt": "2026-12-01T14:12:31.946Z",
+                    "durationMs": 7002,
+                    "status": "passed",
+                    "name": "executor",
+                    "count": 27348,
+                    "inputTokens": 27005,
+                    "outputTokens": 343
+                  }
+                ],
+                "agent": "default",
+                "artifacts": [
+                  "01a231f3-2e43-73da-98a5-6b14778751cc:artifact:0"
+                ],
+                "metrics": {
+                  "modelCalls": 1,
+                  "actionSteps": 0,
+                  "observationBytes": 96,
+                  "contextBytes": 0,
+                  "ledgerBytes": 483
+                },
+                "model": {
+                  "provider": "@agentclientprotocol/claude-agent-acp",
+                  "model": "sonnet",
+                  "endpoint": "provider-default",
+                  "adapterVersion": "executor/claude-code@1",
+                  "policyVersion": "claude-code/1",
+                  "calls": 1,
+                  "tokenAccounting": "provider",
+                  "inputTokens": 27005,
+                  "outputTokens": 343,
+                  "peakTokensPerCall": 27348,
+                  "cacheReadTokens": 23056,
+                  "cacheWriteTokens": 3945,
+                  "estimatedCostUsd": 0.022045500000000003
+                },
+                "observationRevision": "b5",
+                "explanation": "画面には見出し「Sample App」とリンク「Log in now」(href=/login) があり、「Log in」を含むリンクが表示されています。現在のパスは /login です。トップページでの h1 とリンクの確認は、手順2と3で通過済みです。",
+                "screen": {
+                  "location": "http://localhost:3000/login",
+                  "nodes": 3,
+                  "since": 3,
+                  "changes": []
+                },
+                "source": {
+                  "file": "tests/grow-top-page.e2e.ts",
+                  "line": 21,
+                  "column": 15
+                }
+              },
+              {
+                "id": "01a231f3-2e43-73da-98a5-6b14778751cc:6",
+                "index": 6,
+                "kind": "agent",
+                "api": "agent.assert",
+                "label": "「Log in」リンクのクリックで /login へ遷移する",
+                "status": "passed",
+                "startedAt": "2026-12-01T14:12:39.043Z",
+                "durationMs": 8212,
+                "events": [
+                  {
+                    "kind": "observation",
+                    "startedAt": "2026-12-01T14:12:39.045Z",
+                    "durationMs": 100,
+                    "status": "passed",
+                    "bytes": 96,
+                    "count": 3
+                  },
+                  {
+                    "kind": "model",
+                    "startedAt": "2026-12-01T14:12:39.146Z",
+                    "durationMs": 8070,
+                    "status": "passed",
+                    "name": "executor",
+                    "count": 29207,
+                    "inputTokens": 29076,
+                    "outputTokens": 131
+                  }
+                ],
+                "agent": "default",
+                "artifacts": [
+                  "01a231f3-2e43-73da-98a5-6b14778751cc:artifact:1"
+                ],
+                "metrics": {
+                  "modelCalls": 1,
+                  "actionSteps": 0,
+                  "observationBytes": 96,
+                  "contextBytes": 0,
+                  "ledgerBytes": 887
+                },
+                "model": {
+                  "provider": "@agentclientprotocol/claude-agent-acp",
+                  "model": "sonnet",
+                  "endpoint": "provider-default",
+                  "adapterVersion": "executor/claude-code@1",
+                  "policyVersion": "claude-code/1",
+                  "calls": 1,
+                  "tokenAccounting": "provider",
+                  "inputTokens": 29076,
+                  "outputTokens": 131,
+                  "peakTokensPerCall": 29207,
+                  "cacheReadTokens": 28142,
+                  "cacheWriteTokens": 928,
+                  "estimatedCostUsd": 0.007848200000000003
+                },
+                "observationRevision": "b7",
+                "explanation": "現在のパスは /login です。手順4でリンクをクリックし、手順5で URL が /login であることを確認済みです。",
+                "screen": {
+                  "location": "http://localhost:3000/login",
+                  "nodes": 3,
+                  "since": 5,
+                  "changes": []
+                },
+                "source": {
+                  "file": "tests/grow-top-page.e2e.ts",
+                  "line": 23,
+                  "column": 15
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "summary": {
+      "discovered": 2,
+      "selected": 1,
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "interrupted": 0,
+      "flaky": 0,
+      "skipped": 0
+    },
+    "limits": {
+      "maxAgentContextBytes": 16384,
+      "maxLedgerBytes": 8192,
+      "maxObservationBytes": 262144,
+      "maxEventsPerStep": 1000,
+      "maxModelTokensPerCall": 64000
+    },
+    "usage": {
+      "discoveredResults": 2,
+      "maxAgentContextBytes": 0,
+      "maxLedgerBytes": 887,
+      "maxObservationBytes": 96,
+      "artifactBytes": 18272,
+      "downloads": 0,
+      "events": 10,
+      "modelTokens": 56555,
+      "maxModelCallsInStep": 1,
+      "maxActionStepsInStep": 1,
+      "modelCachedTokens": 51198,
+      "estimatedCostUsd": 0.029893700000000006
+    }
+  }
+}

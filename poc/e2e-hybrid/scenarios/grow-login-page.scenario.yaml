@@ -1,0 +1,41 @@
+id: grow-login-page
+title: /login ページの表示内容と自己参照リンクの確認
+businessFlow: ログイン済みユーザーが /login を開き、見出しと「Log
+  in」リンクのみが表示され、ログインフォームが存在しないことを確認する。リンクをクリックしても同じ /login ページに留まることを検証する。
+steps:
+  - action: navigate
+    target: /login
+    expectedOutcome: /login ページが表示される
+  - action: assert
+    target: h1
+    input: Sample App
+    expectedOutcome: 見出し「Sample App」が表示されている
+  - action: assert
+    target: form, input[type='password'], input[type='email']
+    expectedOutcome: ログインフォームおよび入力欄が存在しない（要素数が0）
+  - action: assert
+    target: a[href='/login']
+    input: Log in
+    expectedOutcome: 「Log in」リンクが表示されている
+  - action: click
+    target: a[href='/login']
+    expectedOutcome: 同じ /login ページが再表示される
+  - action: wait
+    target: /login
+    expectedOutcome: URLが /login のままでページの読み込みが完了する
+expectedResults:
+  - kind: ui
+    description: /login ページに見出し「Sample App」と「Log in」リンクが表示される
+    assertion: テキスト「Sample App」とhref='/login'のリンクが存在することを検証する
+  - kind: ui
+    description: ログインフォームや入力欄が表示されない
+    assertion: form要素およびinput要素の件数が0であることを検証する
+  - kind: ui
+    description: 「Log in」リンクのクリック後も /login に留まる
+    assertion: クリック後のURLのパスが '/login' のままであり、エラー表示がないことを検証する
+  - kind: api
+    description: /login のリクエストが正常に応答する
+    assertion: GET /login のHTTPステータスが200であることを検証する
+expectedDbState: []
+precondition:
+  auth: authenticated
