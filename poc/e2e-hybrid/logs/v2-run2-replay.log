@@ -1,0 +1,15 @@
+
+ RUN  e2e v0.23.1 /home/user/loop-e2e/poc/e2e-hybrid
+      run 01a23205-db61-7260-8175-954632948d77 · targets: web
+
+   ✓ grow-top-page: トップページの表示とログインリンク遷移の確認 > agent.act "/login へのリンク（a[href='/login']）をクリックして、/login ページへ遷…" 197ms
+   ✓ |web| tests/grow-top-page.e2e.ts > grow-top-page: トップページの表示とログインリンク遷移の確認 657ms
+ ✓ |web| tests/grow-top-page.e2e.ts (1 test) 657ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+      Cache  1 replayed
+   Start at  14:32:54
+   Duration  929ms
+
+exit=0 wall_ms=1607

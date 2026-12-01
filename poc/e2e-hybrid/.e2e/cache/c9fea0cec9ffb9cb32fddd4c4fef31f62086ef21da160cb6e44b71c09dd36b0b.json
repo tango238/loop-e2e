@@ -1,6 +1,6 @@
 {
   "schemaVersion": "trace-1",
-  "createdAt": "2026-12-01T14:13:28.797Z",
+  "createdAt": "2026-12-01T14:34:05.667Z",
   "payload": {
     "actions": [
       {
@@ -24,10 +24,10 @@
       "callIndex": 0,
       "agent": "default"
     },
-    "summary": "「Log in」リンクをクリックし、パスが /login に遷移した。",
+    "summary": "「Log in」リンクをクリックし、パスが /login に遷移したことを確認しました。",
     "startPath": "/",
     "endPath": "/login",
-    "endWaitMs": 18233,
+    "endWaitMs": 17319,
     "keyedBy": {
       "cacheSchema": "trace-1",
       "policyVersion": "conservative/6",

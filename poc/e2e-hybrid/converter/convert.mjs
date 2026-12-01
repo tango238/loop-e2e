@@ -12,7 +12,7 @@
 //   assert       <css> + input             -> expect(browser.locator(css).first()).toContainText(input)
 //   assert|wait  <css> without input        -> agent.assert(expectedOutcome)     (meaning lives only in prose)
 //   wait <ms>                               -> (dropped: e2e matchers auto-wait)
-//   expectedResults kind=ui                 -> agent.assert(description)         (semantic)
+//   expectedResults kind=ui                 -> comment only (loop-e2e's executor does not run them either)
 //   expectedResults kind=api "GET /p ... NNN" -> fetch + expect(status).toBe(NNN) (deterministic)
 //   expectedResults other kinds / db state  -> emitted as a TODO comment (out of PoC scope)
 //
@@ -70,8 +70,10 @@ export function convertScenario(sc) {
   for (const [i, er] of sc.expectedResults.entries()) {
     const tag = `// [expectedResults ${i + 1}] ${er.kind}: ${er.description}`
     if (er.kind === 'ui') {
-      emit(tag)
-      emit(`await agent.assert(${q(er.description)});`)
+      // Not executed, same as loop-e2e's own executor (it runs `steps` only; expectedResults are prose
+      // for its LLM diff/verify stages). The step-level assert/wait above are the executable checks.
+      // Emitting agent.assert here would add a live model call on every run (e2e never replays assert).
+      emit(`${tag} -> not executed (covered by step checks; judged by loop-e2e verify)`)
     } else if (er.kind === 'api') {
       const m = /\b(GET|HEAD)\s+(\/\S*?)\s.*?\b([1-5]\d\d)\b/.exec(er.assertion)
       emit(tag)
