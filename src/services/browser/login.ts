@@ -49,6 +49,25 @@ function describeAuthResponse(getAuthResponse: LoginDeps['getAuthResponse'], sec
 
 const defaultSleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
 
+/**
+ * HTTP status of the document currently loaded in the page, read from the browser's Navigation
+ * Timing entry (`responseStatus`). Returns null when unavailable (older browsers, fakes, errors) so
+ * callers fall back to URL-based judgment.
+ */
+async function landedDocumentStatus(page: PageLike): Promise<number | null> {
+  try {
+    const r = await page.evaluate(() => {
+      const perf = (globalThis as { performance?: { getEntriesByType?: (t: string) => unknown[] } }).performance
+      const nav = perf?.getEntriesByType?.('navigation')?.[0] as { responseStatus?: number } | undefined
+      return { status: String(nav?.responseStatus ?? '') }
+    })
+    const n = Number(r?.['status'])
+    return Number.isInteger(n) && n > 0 ? n : null
+  } catch {
+    return null
+  }
+}
+
 const pexec = promisify(execFile)
 const defaultPinRunner: ComposeRunner = (cmd, args, opts) =>
   pexec(cmd, args, opts) as Promise<{ stdout: string; stderr: string }>
@@ -170,6 +189,19 @@ export async function executeLoginScenario(
       'Login appears to have failed — still on login page',
     )
     return { ok: false, detail, finalUrl: afterSubmitUrl }
+  }
+
+  // Leaving the login path is not proof of success: a full-page form POST can land on an error page
+  // (e.g. a static server answering 405 at the form's action URL). Reject a landed document with an
+  // HTTP error status. Client-side (SPA) navigations keep the original document, so this is unaffected.
+  const landedStatus = await landedDocumentStatus(page)
+  if (landedStatus !== null && landedStatus >= 400) {
+    logger.info({ finalUrl: afterSubmitUrl, status: landedStatus }, 'Login appears to have failed — landed on an HTTP error page')
+    return {
+      ok: false,
+      detail: `login rejected: left ${loginPath} but landed on ${afterSubmitUrl} with HTTP ${landedStatus}`,
+      finalUrl: afterSubmitUrl,
+    }
   }
 
   // If 2FA is configured AND the credential submit landed on a 2FA page, complete it.

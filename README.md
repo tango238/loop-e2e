@@ -763,6 +763,12 @@ to repeat the verify loop. Call `loop-e2e down` to tear down when done. See
 can use to smoke-test the local-launch workflow without a real application. See
 the `.env.example` there for the required variables.
 
+The static app has a public landing page (`/`), a login form (`/login`, posts to
+`/dashboard`), and a small post-login area: `/dashboard`, `/items` → `/items/apple`
+and `/items/banana`, and `/settings`. There is no real authentication — any
+credentials reach the dashboard — so it is suited to exercising crawl (`grow`) and
+multi-step scenarios, not auth checks.
+
 ## Scheduling with cron
 
 `loop-e2e` has no built-in scheduler. Use your OS cron or any job runner:

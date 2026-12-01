@@ -138,7 +138,7 @@ describe('E2E: local-launch + login (sample stack)', () => {
       await saveScenario(scenarioDir, scenario)
 
       // Step 6: execute login against the sample stack using real Playwright
-      // The sample stack serves a static login form that redirects to /dashboard.html
+      // The sample stack serves a static login form (/login) that POSTs to /dashboard
       // Import dynamically so the import chain is only resolved under RUN_E2E.
       const { chromium } = await import('playwright')
       const browser = await chromium.launch({ headless: true })
@@ -160,7 +160,7 @@ describe('E2E: local-launch + login (sample stack)', () => {
           },
         )
 
-        // The static nginx stack redirects form POST to /dashboard — expect success
+        // nginx answers the form POST to /dashboard with dashboard.html (error_page 405 =200)
         expect(result).toBeDefined()
         expect(result.finalUrl).toBeDefined()
         // Note: a real app with server-side auth would set result.ok=true only on
