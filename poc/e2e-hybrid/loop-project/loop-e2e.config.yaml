@@ -10,7 +10,7 @@ targets:
     baseUrl: http://localhost:3000
     auth:
       strategy: form
-      loginPath: /login.html
+      loginPath: /login
       usernameEnv: APP_USER
       passwordEnv: APP_PASS
 databases: []

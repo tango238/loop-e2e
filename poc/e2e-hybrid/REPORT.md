@@ -50,6 +50,7 @@
 
 - 変更は `examples/sample-stack/html/index.html` に入れ、実験後 `git checkout` で元に戻した（差分なしを確認済み）。
 - **制約:** このテストの act は 1 つだけなので、「他の act がリプレイのまま」は観測できていない。sample-stack には記録できる画面遷移が 1 つしかないため（リンクは 1 本で、`/login` も index.html を返す）、この巡回対象では 2 つ以上の act を持つシナリオを作れない。代わりに上の対照実験（無関係な変更では再プランニングなし）で、再プランニングが「対象が変わった act」に限られることを確認した。
+  → **追記で解消:** sample-stack を拡張した後、act が 2 つあるシナリオで確認した（「5. 追記」）。
 - リンク名を `Sign in` に変えた場合は、act より前の決定論チェック `toContainText("Log in")` で失敗し、act に到達しない（初版での実行 `logs/run3a-ui-signin.log`。テストの決定論部分は簡素版でも同じなので再実行していない）。
 
 ### 段階ごとの所要時間（wall clock）
@@ -112,6 +113,41 @@
 8. **対象が見つからないときは 15 秒待つ。** 再プランニングを含む act は約 24 秒かかる（リプレイは 0.2 秒）。
 9. **作業場所とブランチ。** Mac mini がこのセッションに接続されていなかったため、クラウドコンテナで実施した。ブランチは、セッションの制約で指定されている `ccr-313062bd-x97syk` を使った（`poc/e2e-hybrid` は作っていない）。main と loop-e2e 本体には触れていない。プッシュはしていない。
 10. **バージョンとモデル経路。** `e2e@0.23.1` は指定どおり。対応する組は `@e2e-dev/web@0.16.0`、`@e2e-dev/acp@0.1.3`。`@agentclientprotocol/claude-agent-acp` は固定せず最新の `0.113.0` を使った（公開されたばかりで、再現性のリスクがある）。API キーがないため、e2e は `claudeCode({ model: 'sonnet' })` で既存の Claude Code ログインを使い、loop-e2e も `USE_CLAUDE_CODE=true` で同じ経路を使った。ログの `$` 表示は概算で、新たな課金サービスは使っていない。
+
+## 5. 追記: #5 の修正と sample-stack の拡張後の再検証
+
+レビュー後の次のアクションとして、#5 を修正し、sample-stack を act が複数あるシナリオを作れる形に広げた。
+
+### 変更内容
+| 場所 | 変更 |
+|---|---|
+| `examples/sample-stack/nginx.conf` | `try_files $uri $uri.html $uri/ /index.html` にして `/login` などで `*.html` を返すようにした。`error_page 405 =200 $uri` で、フォームの POST `/dashboard` にも dashboard.html を返す |
+| `examples/sample-stack/html/` | ダッシュボードに Items・Settings へのリンクを追加。`items.html`、`items/apple.html`、`items/banana.html`、`settings.html`（チェックボックスあり）を追加。トップページに Dashboard へのリンクを追加（grow の巡回は常に `/` から始まるため） |
+| `src/services/browser/login.ts` | ログイン後に着地したページの HTTP ステータスを、ブラウザの Navigation Timing（`responseStatus`）から読み、4xx/5xx ならログイン失敗にする。読めないときは従来どおり URL で判定する |
+| `src/services/browser/login.test.ts` | 上記の単体テスト 3 件（405 で失敗、200 で成功、読めないときは従来の判定） |
+| `vitest.config.ts` | 除外を `**/node_modules/**` にした。PoC を `npm ci` すると、入れ子の node_modules 内のテストまで拾われていたため |
+
+### 確認結果
+- **ログイン判定:** 修正前の sample-stack（POST が 405）に対して、実ブラウザで `login rejected: ... with HTTP 405` になった。修正後の sample-stack では `/login` でログインに成功した。
+- **単体テスト:** loop-e2e の全テスト 620 件が通った（`GITHUB_TOKEN` を外して実行）。環境変数 `GITHUB_TOKEN` が設定されていると `src/config/load.test.ts` の 2 件が失敗するが、変更前の main でも同じ。
+- **grow:** 巡回で 5 ページが見つかり、シナリオが 5 本提案された。うち 3 本（`grow-dashboard`、`grow-items`、`grow-settings`）が act を 2 つ以上持つ。
+- **act が 2 つのテスト（`grow-dashboard`: Items → Settings）:**
+
+| 実行 | UI | Items の act | Settings の act | モデル呼び出し | 所要 |
+|---|---|---|---|---|---|
+| v3-run1 | 元のまま | 記録 | 記録 | 2 | 19.7 秒 |
+| v3-run2 | 元のまま | リプレイ 0.23 秒 | リプレイ 0.23 秒 | **0** | 2.0 秒 |
+| v3-run3 | Settings リンク名 → `Preferences` | **リプレイ 0.21 秒** | `target-not-found` → 再プランニング・再記録 | **1** | 24.9 秒 |
+| v3-run4 | 同上のまま | リプレイ | リプレイ | 0 | 1.8 秒 |
+| v3-run5 | 元に戻す | リプレイ | `target-not-found` → 再プランニング | 1 | 25.1 秒 |
+| v3-run6 | 元のまま | リプレイ | リプレイ | 0 | 1.9 秒 |
+
+  → **UI を 1 か所変えると、対象が変わった act だけが再プランニングされ、他の act はリプレイのまま**であることを、act が 2 つのテストで確認した（完了条件 4 の留保の解消）。
+- `grow-login-page`（`/login` にフォームが存在しないことを検証するシナリオ）は、修正前の不具合を仕様として書いたものなので、テストとシナリオから外した。修正後に実行すると正しく失敗する。
+
+### 未確認
+- 実物の nginx と docker では確認していない（この環境に docker がないため）。`error_page 405 =200 $uri` と `try_files` の挙動は、Node の代替サーバで同じ振る舞いを再現して確かめた。
+- Mac mini での再検証は未実施。
 
 ## ファイル
 - `converter/convert.mjs` — 変換器（loop-e2e を import しない）

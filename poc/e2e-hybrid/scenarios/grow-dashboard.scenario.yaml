@@ -1,0 +1,36 @@
+id: grow-dashboard
+title: ダッシュボードの歓迎メッセージ表示とナビゲーション
+businessFlow: ログイン済みユーザーがダッシュボードを開いて歓迎メッセージを確認し、Items と Settings
+  へのナビゲーションリンクから各ページへ遷移できることを確認する。
+steps:
+  - action: navigate
+    target: /dashboard
+    expectedOutcome: ダッシュボードページが表示される
+  - action: assert
+    target: text=Welcome! You are logged in.
+    expectedOutcome: ログイン状態を示す歓迎メッセージが表示されている
+  - action: click
+    target: a[href='/items']
+    expectedOutcome: アイテム一覧ページ（/items）へ遷移する
+  - action: assert
+    target: /items
+    expectedOutcome: URL が /items で、アイテム一覧が表示される
+  - action: navigate
+    target: /dashboard
+    expectedOutcome: ダッシュボードへ戻る
+  - action: click
+    target: a[href='/settings']
+    expectedOutcome: 設定ページ（/settings）へ遷移する
+  - action: assert
+    target: /settings
+    expectedOutcome: URL が /settings で、設定画面が表示される
+expectedResults:
+  - kind: ui
+    description: ダッシュボードに歓迎メッセージが表示される
+    assertion: 見出し「Dashboard」とテキスト「Welcome! You are logged in.」が存在すること
+  - kind: ui
+    description: Items・Settings へのリンクが正しく機能する
+    assertion: 各リンクのクリック後、URL がそれぞれ /items、/settings になること
+expectedDbState: []
+precondition:
+  auth: authenticated
