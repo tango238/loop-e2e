@@ -16,6 +16,9 @@
 //   expectedResults kind=api "GET /p ... NNN" -> fetch + expect(status).toBe(NNN) (deterministic)
 //   expectedResults other kinds / db state  -> emitted as a TODO comment (out of PoC scope)
 //
+// Policy: a scenario with no deterministic check is not converted (exit 3, nothing written); it stays a
+// loop-e2e candidate. Rationale: without a check, e2e neither verifies the flow nor records act replays.
+//
 // Usage: node converter/convert.mjs <scenario.yaml> [-o out.e2e.ts]
 
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -27,6 +30,7 @@ export function convertScenario(sc) {
   if (sc.acts) throw new Error(`${sc.id}: multi-act scenarios are out of PoC scope`)
   const lines = []
   const notes = []
+  let deterministicChecks = 0
   const emit = (s) => lines.push('  ' + s)
   const q = (s) => JSON.stringify(s)
   let pendingFills = []
@@ -56,7 +60,7 @@ export function convertScenario(sc) {
         const det = deterministicCheck(st)
         if (det === 'skip') { emit(`${tag} -> skipped (fixed sleep; e2e matchers auto-wait)`); break }
         emit(tag)
-        if (det) emit(det)
+        if (det) { emit(det); deterministicChecks++ }
         else { emit(`await agent.assert(${q(st.expectedOutcome)});`); notes.push(`step ${i + 1}: semantic -> agent.assert`) }
         break
       }
@@ -79,6 +83,7 @@ export function convertScenario(sc) {
       emit(tag)
       if (m) {
         emit(`{ const res = await fetch(new URL(${q(m[2])}, APP_URL), { method: ${q(m[1])} }); expect(res.status).toBe(${m[3]}); }`)
+        deterministicChecks++
       } else {
         emit(`// TODO: api assertion not machine-readable: ${er.assertion}`)
       }
@@ -99,7 +104,7 @@ export function convertScenario(sc) {
     ``,
     `test(${q(`${sc.id}: ${sc.title}`)}, async ({ app, agent, browser }) => {`,
   ]
-  return { code: [...header, ...lines, '});', ''].join('\n'), notes }
+  return { code: [...header, ...lines, '});', ''].join('\n'), notes, deterministicChecks }
 }
 
 /** Deterministic expect for an assert/wait step, 'skip' for a fixed sleep, or null when only prose carries the meaning. */
@@ -132,8 +137,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const [, , input, flag, out] = process.argv
   if (!input) { console.error('usage: convert.mjs <scenario.yaml> [-o out.e2e.ts]'); process.exit(2) }
   const sc = parse(readFileSync(input, 'utf8'))
-  const { code, notes } = convertScenario(sc)
+  const { code, notes, deterministicChecks } = convertScenario(sc)
+  for (const n of notes) console.error(`note: ${n}`)
+  if (deterministicChecks === 0) {
+    // Policy (PR #4 review): no deterministic check (URL / text / HTTP status) -> not promoted to an
+    // e2e regression test; the scenario stays a loop-e2e candidate. Nothing is written.
+    console.error(`skip: ${sc.id} has no deterministic check (URL / text / HTTP status); kept as a candidate, no .e2e.ts written`)
+    process.exit(3)
+  }
   if (flag === '-o' && out) writeFileSync(out, code)
   else process.stdout.write(code)
-  for (const n of notes) console.error(`note: ${n}`)
 }

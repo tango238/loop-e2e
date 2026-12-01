@@ -1,7 +1,0 @@
-{
-  "schemaVersion": "timings-1",
-  "files": {
-    "web::tests/grow-login-page.e2e.ts": 31898,
-    "web::tests/grow-top-page.e2e.ts": 10373
-  }
-}

@@ -5,3 +5,7 @@ node_modules/
 .e2e/logs/
 loop-project/.env
 loop-project/.loop-e2e/
+# evidence (kept in commit 01ae78b, removed from the PR per review)
+logs/
+.e2e/
+loop-project/scenarios/

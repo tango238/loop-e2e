@@ -25,7 +25,7 @@
   - `steps[]`: `{ action: navigate|click|fill|submit|wait|assert|capture, target, input?, var?, expectedOutcome }`（または multi-act 用 `acts[]`）
   - `expectedResults[]`: `{ kind: ui|api|db|email|log, description, assertion(自然文), apiEndpoint? }`
   - `expectedDbState[]`, `precondition.auth`, `twoFactor?`
-- 実物: `loop-e2e grow --crawl-only --skip-prepare`（`USE_CLAUDE_CODE=true`）で 2 本生成 → `scenarios/grow-top-page.scenario.yaml`, `scenarios/grow-login-page.scenario.yaml`（このディレクトリにコピー済み）。所要 31 秒。
+- 実物: `loop-e2e grow --crawl-only --skip-prepare`（`USE_CLAUDE_CODE=true`）で 2 本生成 → `scenarios/grow-top-page.scenario.yaml`, `scenarios/grow-login-page.scenario.yaml`（`scenarios/` にコピー済み）。所要 31 秒。
 
 **使用したシナリオ候補:** `grow-top-page`（トップを開き、見出しと「Log in」リンクを確認し、リンクで /login へ遷移）。2 本目 `grow-login-page` も変換器の汎用性確認のため変換・実行した。
 
@@ -34,7 +34,7 @@
 | # | 条件 | 結果 | 数値・証拠 |
 |---|---|---|---|
 | 1 | 変換した `.e2e.ts` が初回実行で通り、assertion が成功 | ✅ | `logs/v2-run1-first.log`: 1 passed、25.3 秒、モデル呼び出し 1 回（act）。決定論の検証 4 件（`toContainText`×2、`toHaveURL`、HTTP 200）が成功。初版も初回で通過していた（`logs/run1-top-page.log`、3 回） |
-| 2 | 手直し箇所数 | ✅ 変換器 **N=1** / テスト直接修正 **M=0** | 変換器の修正 1 件: `expectedResults` の ui 項目を `agent.assert` からコメントに変更。理由は条件 3 を満たすため（初回通過には不要だった）。環境側の回避策は別に 4 件（下表） |
+| 2 | 手直し箇所数 | ✅ 変換器 **N=1** / テスト直接修正 **M=0** | 変換器の修正 1 件: `expectedResults` の ui 項目を `agent.assert` からコメントに変更。理由は条件 3 を満たすため（初回通過には不要だった）。このほか、レビュー後に方針追加 1 件（決定論的な検証がないシナリオは変換しない）。実行を通すための修正ではなく、既存 2 本の変換結果は変わらない。環境側の回避策は別に 4 件（下表） |
 | 3 | 2 回目がモデル呼び出しなしのリプレイで再現 | ✅ | `logs/v2-run2-replay.log`: テスト全体 657ms、AI 行なし、Cache `1 replayed`。`logs/v2-run2-replay-report.json`: act の `metrics.modelCalls=0`、`run.usage.maxModelCallsInStep=0`、`cache.mode=self-finalized (1/1)` |
 | 4 | UI を 1 か所変えたとき、再プランニングは該当ステップだけ | ✅（act は 1 つ） | リンク名を変えた実行ではモデル呼び出しが 1 回で、それは対象が変わった act（`target-not-found` → 再記録）。無関係な h1 を変えた実行は 0 回でリプレイのまま。詳細は下表 |
 | 5 | 段階ごとの所要時間 | ✅ | 下表 |
@@ -88,6 +88,7 @@
 | `expectedResults[] kind=ui` | — | **コメントのみ（実行しない）**。初版は `agent.assert(description)` | — |
 | `expectedResults[] kind=api` | `GET /path … NNN` が読み取れる | `fetch` + `expect(status).toBe(NNN)` | 決定論 |
 | `expectedResults[]` db/email/log, `expectedDbState`, `acts`, `capture`, `twoFactor` | — | TODO コメント（PoC 範囲外） | — |
+| シナリオ全体 | 決定論的な検証（URL・文言・HTTP ステータス）が 1 つもない | **変換しない**（exit 3、`.e2e.ts` を書かない）。loop-e2e の候補のまま残す | — |
 
 `expectedResults` の ui 項目を実行しない根拠:
 - loop-e2e の実行器（`src/pipeline/executeScenarios.ts`, `src/services/browser/scenarioExec.ts`）は `steps` しか実行しない。`expectedResults` は loop-e2e の LLM 段（`prompts/diff.ts`, `verify/conditional.ts`）に渡す自然文で、意味判定はそちらが受け持つ。
@@ -98,7 +99,7 @@
 ## 4. 詰まった点・想定と違った点
 
 1. **`agent.assert` は常にモデルを呼ぶ**（e2e の仕様）。簡素版でも、steps に意味判定が必要な検証（セレクタだけの assert）があるシナリオでは、その分の呼び出しが毎回残る。例: `grow-login-page` は毎回 2 回（意味判定 1 + 記録できない act 1、`logs/v2-login-page.log`）。
-2. **steps に検証がないシナリオは、簡素版では検証なしのテストになる。** その場合 e2e は act を記録もしない（後続の検証が通って初めて記録する仕様）。今回の grow 出力 2 本には steps に検証があったが、ない場合の扱い（変換エラーにする、`agent.assert` に戻す等）は決めていない。
+2. **決定論的な検証がないシナリオは変換しない**（PR #4 のレビューで決定）。そのまま変換すると、検証なしのテストになり、e2e は act を記録もしない（後続の検証が通って初めて記録する仕様）。変換器は exit 3 で止め、シナリオは loop-e2e の候補のまま残す。今回の grow 出力 2 本はどちらも決定論的な検証を持つので変換される。
 3. **初版で `expectedResults` をテスト末尾の `agent.assert` にしたときの問題。** 判定する画面がずれる（「トップページに…」を遷移後の /login で判定していた。フォールバックで同じ内容が出るので通っていただけ）。また、リンク名を `Log in now` に変えた状態でも「「Log in」リンクが表示される」を合格にした（判定が甘い）。
 4. **決定論チェックが UI 文言を固定する。** リンク名を `Sign in` に変えると、act の手前の文言チェックが先に失敗し、自動修復まで到達しない。シナリオが文言を仕様として持っているからで、正しい検出とも言える。「文言は決定論チェックで守り、到達手順は自動修復に任せる」という役割分担を決めておく必要がある。
 5. **loop-e2e のシナリオの意味の解釈に食い違いがあり、変換器が補っている。** `src/services/browser/scenarioExec.ts:236-241` を読んだ限り:
@@ -119,8 +120,11 @@
 - `e2e.config.ts`, `package.json` — e2e プロジェクト（バージョン固定）
 - `loop-project/loop-e2e.config.yaml` — grow 用の設定（`.env` は除外）
 - `sample-server.mjs` — sample-stack の代替サーバ
-- `logs/` — 全実行のログと report.json。`v2-*` が簡素版、接頭辞なしが初版
-- `.e2e/cache/` — 最終的なリプレイ記録
+
+**証跡（実行ログ・report.json・リプレイ記録）は PR から外した。** レビューを受けて、PR には変換器・シナリオ・テスト・設定・REPORT.md だけを残している。本文中の `logs/...` は、コミット `01ae78b` の `poc/e2e-hybrid/logs/` にある（`v2-*` が簡素版、接頭辞なしが初版）。取り出すには:
+```sh
+git checkout 01ae78b -- poc/e2e-hybrid/logs poc/e2e-hybrid/.e2e
+```
 
 ## 再現手順
 ```sh
