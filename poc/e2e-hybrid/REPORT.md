@@ -149,6 +149,20 @@
 - 実物の nginx と docker では確認していない（この環境に docker がないため）。`error_page 405 =200 $uri` と `try_files` の挙動は、Node の代替サーバで同じ振る舞いを再現して確かめた。
 - Mac mini での再検証は未実施。
 
+## 6. 追記: Mac mini + docker での再現
+
+本来の環境（Mac mini、Docker Desktop、実物の nginx 1.31.10）で、手順を最初からやり直して再現を確認した（詳細: https://github.com/tango238/loop-e2e/pull/4#issuecomment-7353124350 ）。
+
+- **grow:** ログイン成功、巡回 5 ページ、提案 5 本（うち act が 2 つ以上は 3 本）
+- **変換:** 生成したテストがコミット済みのものと一致した
+- **`grow-dashboard` の実行:** act の状態とモデル呼び出し回数（2 / 0 / 1 / 0 / 1 / 0）が、クラウドでの結果（「5. 追記」の表）と完全に一致した。違うのは所要時間だけ（Mac mini: 2 回目 0.61 秒、再プランニングを含む実行 約 19 秒）
+- **UI 変更:** Settings のリンク名を変えると Settings の act だけが再プランニングされ、Items の act はリプレイのままだった
+- **注意:**
+  - grow が提案する act 2 つ以上のシナリオの本数は、LLM の出力なので実行ごとに揺れる（同じ Mac mini で 4 本と 3 本）
+  - UI のファイルを書き換えてから配信に反映されるまで、少し遅れることがある（Docker Desktop のファイル共有）。反映を確かめてから実行する
+
+これで、ブリーフの完了条件はクラウドと本来の環境の両方で満たされた。
+
 ## ファイル
 - `converter/convert.mjs` — 変換器（loop-e2e を import しない）
 - `scenarios/*.scenario.yaml` — grow の実出力（入力）
@@ -166,7 +180,7 @@ git checkout 01ae78b -- poc/e2e-hybrid/logs poc/e2e-hybrid/.e2e
 ```sh
 cd poc/e2e-hybrid && npm ci
 node sample-server.mjs &                                   # :3000
-# (loop-e2e grow) cd loop-project && USE_CLAUDE_CODE=true npx --prefix ../.. tsx ../../src/cli/index.ts grow --crawl-only --skip-prepare
+# (loop-e2e grow) cd loop-project && USE_CLAUDE_CODE=true npx --prefix ../../.. tsx ../../../src/cli/index.ts grow --crawl-only --skip-prepare
 node converter/convert.mjs scenarios/grow-top-page.scenario.yaml -o tests/grow-top-page.e2e.ts
 E2E_TELEMETRY_DISABLED=1 npx e2e run tests/grow-top-page.e2e.ts   # 1回目: 記録 / 2回目: リプレイ
 ```
