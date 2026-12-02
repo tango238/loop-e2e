@@ -83,6 +83,54 @@ describe('executeLoginScenario', () => {
     expect(result.detail).not.toContain(creds.password)
   })
 
+  it('returns ok:false when the URL leaves loginPath but lands on an HTTP error page (e.g. 405)', async () => {
+    const page = makeFakePage({ currentUrl: 'http://localhost:3000/login' })
+    ;(page.locator as ReturnType<typeof vi.fn>).mockImplementation((_selector: string) => ({
+      fill: vi.fn(async () => {}),
+      click: vi.fn(async () => {
+        ;(page.url as ReturnType<typeof vi.fn>).mockReturnValue('http://localhost:3000/dashboard')
+      }),
+    }))
+    ;(page.evaluate as ReturnType<typeof vi.fn>).mockResolvedValue({ status: '405' })
+
+    const result = await executeLoginScenario(page, baseTarget, loginScenario, creds)
+
+    expect(result.ok).toBe(false)
+    expect(result.detail).toMatch(/^login rejected: .*HTTP 405/)
+    expect(result.detail).not.toContain(creds.password)
+    expect(result.finalUrl).toContain('/dashboard')
+  })
+
+  it('returns ok:true when the landed document reports HTTP 200', async () => {
+    const page = makeFakePage({ currentUrl: 'http://localhost:3000/login' })
+    ;(page.locator as ReturnType<typeof vi.fn>).mockImplementation((_selector: string) => ({
+      fill: vi.fn(async () => {}),
+      click: vi.fn(async () => {
+        ;(page.url as ReturnType<typeof vi.fn>).mockReturnValue('http://localhost:3000/dashboard')
+      }),
+    }))
+    ;(page.evaluate as ReturnType<typeof vi.fn>).mockResolvedValue({ status: '200' })
+
+    const result = await executeLoginScenario(page, baseTarget, loginScenario, creds)
+
+    expect(result.ok).toBe(true)
+  })
+
+  it('falls back to URL-based judgment when the landed status cannot be read', async () => {
+    const page = makeFakePage({ currentUrl: 'http://localhost:3000/login' })
+    ;(page.locator as ReturnType<typeof vi.fn>).mockImplementation((_selector: string) => ({
+      fill: vi.fn(async () => {}),
+      click: vi.fn(async () => {
+        ;(page.url as ReturnType<typeof vi.fn>).mockReturnValue('http://localhost:3000/dashboard')
+      }),
+    }))
+    ;(page.evaluate as ReturnType<typeof vi.fn>).mockRejectedValue(new Error('evaluate not supported'))
+
+    const result = await executeLoginScenario(page, baseTarget, loginScenario, creds)
+
+    expect(result.ok).toBe(true)
+  })
+
   it('returns ok:false when URL remains on loginPath after submit (auth error)', async () => {
     const page = makeFakePage({
       currentUrl: 'http://localhost:3000/login',

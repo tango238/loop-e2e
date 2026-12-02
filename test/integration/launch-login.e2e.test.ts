@@ -104,76 +104,76 @@ describe('E2E: local-launch + login (sample stack)', () => {
 
   it.runIf(process.env['RUN_E2E'] === '1')(
     'clone(skip) → composeUp → readiness → seed → login → composeDown',
-    // 3-minute timeout for Docker startup — passed as number (Vitest 4 API)
-    180_000,
     async () => {
       const launch = makeSampleLaunch()
 
-      // Step 1: bring up the sample stack
-      await composeUp(launch, root)
-
-      // Step 2: wait for readiness
-      await waitForReadiness(READINESS_URL, { timeoutSec: 120, intervalSec: 3 })
-
-      // Step 3: save process state
-      await saveProcessState(root, {
-        projectName: launch.compose.projectName,
-        composeFiles: launch.compose.files,
-        startedAt: new Date().toISOString(),
-        readinessUrl: READINESS_URL,
-      })
-
-      const state = await loadProcessState(root)
-      expect(state).not.toBeNull()
-      expect(state?.projectName).toBe('loop-e2e-sample')
-
-      // Step 4: seed database (idempotent)
-      // The seed.sql is piped via docker exec — skip if psql unavailable in the container
-      // (The sample stack seeds via docker exec so this is a best-effort assertion)
-      // No assertion beyond "did not throw" since the static nginx stack has no real auth.
-
-      // Step 5: write a scenario for this stack
-      const scenarioDir = join(root, 'scenarios')
-      const scenario = makeSampleLoginScenario()
-      await saveScenario(scenarioDir, scenario)
-
-      // Step 6: execute login against the sample stack using real Playwright
-      // The sample stack serves a static login form that redirects to /dashboard.html
-      // Import dynamically so the import chain is only resolved under RUN_E2E.
-      const { chromium } = await import('playwright')
-      const browser = await chromium.launch({ headless: true })
       try {
-        const page = await browser.newPage()
-        const { executeLoginScenario } = await import('../../src/services/browser/login.js')
+        // Step 1: bring up the sample stack
+        await composeUp(launch, root)
 
-        const result = await executeLoginScenario(
-          page,
-          {
-            name: 'local',
-            baseUrl: 'http://localhost:3000',
-            auth: { strategy: 'form', loginPath: '/login' },
-          },
-          scenario,
-          {
-            username: process.env['APP_USER'] ?? 'user@example.com',
-            password: process.env['APP_PASS'] ?? 'changeme',
-          },
-        )
+        // Step 2: wait for readiness
+        await waitForReadiness(READINESS_URL, { timeoutSec: 120, intervalSec: 3 })
 
-        // The static nginx stack redirects form POST to /dashboard — expect success
-        expect(result).toBeDefined()
-        expect(result.finalUrl).toBeDefined()
-        // Note: a real app with server-side auth would set result.ok=true only on
-        // valid credentials. The sample stack's static form always redirects, so
-        // we only assert the result object is structurally valid here.
+        // Step 3: save process state
+        await saveProcessState(root, {
+          projectName: launch.compose.projectName,
+          composeFiles: launch.compose.files,
+          startedAt: new Date().toISOString(),
+          readinessUrl: READINESS_URL,
+        })
+
+        const state = await loadProcessState(root)
+        expect(state).not.toBeNull()
+        expect(state?.projectName).toBe('loop-e2e-sample')
+
+        // Step 4: seed database (idempotent)
+        // The seed.sql is piped via docker exec — skip if psql unavailable in the container
+        // (The sample stack seeds via docker exec so this is a best-effort assertion)
+        // No assertion beyond "did not throw" since the static nginx stack has no real auth.
+
+        // Step 5: write a scenario for this stack
+        const scenarioDir = join(root, 'scenarios')
+        const scenario = makeSampleLoginScenario()
+        await saveScenario(scenarioDir, scenario)
+
+        // Step 6: execute login against the sample stack using real Playwright
+        // The sample stack serves a static login form (/login) that POSTs to /dashboard
+        // Import dynamically so the import chain is only resolved under RUN_E2E.
+        const { chromium } = await import('playwright')
+        const browser = await chromium.launch({ headless: true })
+        try {
+          const page = await browser.newPage()
+          const { executeLoginScenario } = await import('../../src/services/browser/login.js')
+
+          const result = await executeLoginScenario(
+            page,
+            {
+              name: 'local',
+              baseUrl: 'http://localhost:3000',
+              auth: { strategy: 'form', loginPath: '/login' },
+            },
+            scenario,
+            {
+              username: process.env['APP_USER'] ?? 'user@example.com',
+              password: process.env['APP_PASS'] ?? 'changeme',
+            },
+          )
+
+          // nginx answers the form POST to /dashboard with dashboard.html (error_page 405 =200).
+          // The stack has no server-side auth, so ok=true shows that routing and login
+          // detection work, not that the credentials were checked.
+          expect(result.ok, result.detail).toBe(true)
+          expect(result.finalUrl).toBe('http://localhost:3000/dashboard')
+        } finally {
+          await browser.close()
+        }
       } finally {
-        await browser.close()
-      }
-
-      // Step 7: tear down the stack
-      const downState = await loadProcessState(root)
-      if (downState) {
-        await composeDown(downState, root, { volumes: false })
+        // Step 7: tear down the stack, even when an earlier step failed
+        await composeDown(
+          { projectName: launch.compose.projectName, composeFiles: launch.compose.files },
+          root,
+          { volumes: false },
+        )
         await clearProcessState(root)
       }
 
@@ -181,6 +181,8 @@ describe('E2E: local-launch + login (sample stack)', () => {
       const finalState = await loadProcessState(root)
       expect(finalState).toBeNull()
     },
+    // 3-minute timeout for Docker startup (Vitest 4: the timeout is the last argument)
+    180_000,
   )
 
   it.runIf(process.env['RUN_E2E'] !== '1')(
